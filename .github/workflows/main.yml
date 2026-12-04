@@ -1,0 +1,26 @@
+name: IPFS Pinning
+on:
+  push:
+    branches: [ "main" ]
+  schedule:
+    - cron: '0 0 * * *' # يشتغل تلقائياً كل يوم لضمان بقاء الملف
+
+jobs:
+  pin:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      
+      - name: Install IPFS
+        uses: ibnesayeed/setup-ipfs@master
+        with:
+          run_daemon: true
+          
+      - name: Pin CIDs from file
+        run: |
+          while IFS= read -r cid || [ -n "$cid" ]; do
+            if [ ! -z "$cid" ]; then
+              echo "Pinning CID: $cid"
+              ipfs pin add $cid
+            fi
+          done < pins.txt
