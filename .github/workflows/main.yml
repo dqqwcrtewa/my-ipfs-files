@@ -9,13 +9,19 @@ jobs:
   pin:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v3
-      
-      - name: Install IPFS
-        uses: ibnesayeed/setup-ipfs@master
-        with:
-          run_daemon: true
-          
+      - name: Checkout repository
+        uses: actions/checkout@v3
+
+      - name: Install IPFS (Kubo) directly
+        run: |
+          wget https://dist.ipfs.tech/kubo/v0.24.0/kubo_v0.24.0_linux-amd64.tar.gz
+          tar -xvzf kubo_v0.24.0_linux-amd64.tar.gz
+          cd kubo
+          sudo bash install.sh
+          ipfs init
+          ipfs daemon &
+          sleep 5
+
       - name: Pin CIDs from file
         run: |
           while IFS= read -r cid || [ -n "$cid" ]; do
