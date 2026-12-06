@@ -12,10 +12,11 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v3
 
-      - name: Install IPFS (Kubo) directly
+      - name: Install IPFS (Kubo) from GitHub Mirror
         run: |
-          wget https://dist.ipfs.tech/kubo/v0.24.0/kubo_v0.24.0_linux-amd64.tar.gz
-          tar -xvzf kubo_v0.24.0_linux-amd64.tar.gz
+          # تحميل مباشر من مستودع GitHub الرسمي لضمان السرعة وعدم الانقطاع
+          wget https://github.com/ipfs/kubo/releases/download/v0.43.1/kubo_v0.43.1_linux-amd64.tar.gz
+          tar -xvzf kubo_v0.43.1_linux-amd64.tar.gz
           cd kubo
           sudo bash install.sh
           ipfs init
