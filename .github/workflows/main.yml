@@ -1,20 +1,19 @@
-name: IPFS Pinning
+name: Upload Files to IPFS Automatically
 on:
   push:
     branches: [ "main" ]
   schedule:
-    - cron: '0 0 * * *' #  يشتغل تلقائياً كل يوم لضمان بقاء الملف
+    - cron: '0 0 * * *' # يعمل كل يوم للحفاظ على الملفات مثبتة
 
 jobs:
-  pin:
+  build:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v3
 
-      - name: Install IPFS (Kubo) from GitHub Mirror
+      - name: Install IPFS (Kubo)
         run: |
-          # تحميل مباشر من مستودع GitHub الرسمي لضمان السرعة وعدم الانقطاع
           wget https://github.com/ipfs/kubo/releases/download/v0.43.1/kubo_v0.43.1_linux-amd64.tar.gz
           tar -xvzf kubo_v0.43.1_linux-amd64.tar.gz
           cd kubo
@@ -23,11 +22,17 @@ jobs:
           ipfs daemon &
           sleep 5
 
-      - name: Pin CIDs from file
+      - name: Add all files to IPFS and Pin
         run: |
-          while IFS= read -r cid || [ -n "$cid" ]; do
-            if [ ! -z "$cid" ]; then
-              echo "Pinning CID: $cid"
-              ipfs pin add $cid
+          echo "=================================================="
+          echo "جاري رفع الملفات إلى IPFS واستخراج الـ CID..."
+          echo "=================================================="
+          # هذا الأمر يرفع كل ملف في المستودع ما عدا مجلد .git
+          # ويعطيك اسم الملف والـ CID الخاص به
+          for file in *; do
+            if [ -f "$file" ] && [ "$file" != "pins.txt" ]; then
+              echo "الملف: $file"
+              ipfs add "$file"
+              echo "--------------------------------------------------"
             fi
-          done < pins.txt
+          done
