@@ -25,7 +25,7 @@ jobs:
       - name: Add all files to IPFS and Pin
         run: |
           echo "=================================================="
-          echo "جاري رفع الملفات إلى IPFS واستخراج الـ CID..."
+          echo "جاري رفع الملفات إلى IPFS واستخراج الـ CID... "
           echo "=================================================="
           for file in *; do
             if [ -f "$file" ] && [ "$file" != "pins.txt" ]; then
